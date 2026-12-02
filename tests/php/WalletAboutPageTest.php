@@ -16,6 +16,9 @@ class WalletAboutPageTest extends TestCase {
 		$this->assertStringContainsString( '<h3>Apple Pay and Google Pay</h3>', $html );
 		$this->assertStringContainsString( 'through your Authorize.net account', $html );
 		$this->assertStringContainsString( 'subscriptions and pre-orders', $html );
+		$this->assertStringContainsString( 'With an active Authorize.net Enterprise license, you get 20% off', $html );
+		$this->assertStringContainsString( 'enter your Authorize.net license key as a coupon', $html );
+		$this->assertStringContainsString( 'href="https://docs.pledgedplugins.com/apple-pay-google-pay/enterprise-discount/"', $html );
 		$this->assertStringContainsString( 'href="' . WC_Authnet::WALLET_URL . '"', $html );
 		$this->assertStringContainsString( 'href="' . WC_Authnet::DOCS_URL . 'apple-pay-google-pay/"', $html );
 	}

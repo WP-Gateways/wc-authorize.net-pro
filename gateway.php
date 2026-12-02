@@ -210,8 +210,12 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 			/* translators: 1: opening product link tag, 2: closing link tag */
 			$text = sprintf( esc_html__( 'Let customers pay with Apple Pay or Google Pay, charged through your Authorize.net account like card payments. Our %1$sApple Pay and Google Pay for WooCommerce%2$s extension adds both wallets to the classic checkout, the Cart and Checkout blocks and the pay-for-order page. With the Enterprise editions of this plugin and the extension, subscriptions and pre-orders can be paid with a wallet too.', 'wc-authnet' ), '<a href="' . esc_url( self::WALLET_URL ) . '" target="_blank" rel="noopener noreferrer">', '</a>' );
 
+			/* translators: 1: opening discount docs link tag, 2: closing link tag */
+			$discount = sprintf( esc_html__( 'With an active Authorize.net Enterprise license, you get 20%% off the extension\'s Enterprise edition: enter your Authorize.net license key as a coupon at checkout (%1$sdetails%2$s).', 'wc-authnet' ), '<a href="https://docs.pledgedplugins.com/apple-pay-google-pay/enterprise-discount/" target="_blank" rel="noopener noreferrer">', '</a>' );
+
 			return '<h3>' . esc_html__( 'Apple Pay and Google Pay', 'wc-authnet' ) . '</h3>'
 				. '<p>' . $text . '</p>'
+				. '<p>' . $discount . '</p>'
 				. '<p><a class="button" href="' . esc_url( self::WALLET_URL ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Get Apple Pay and Google Pay', 'wc-authnet' ) . '</a> '
 				. '<a class="button" href="' . esc_url( self::DOCS_URL . 'apple-pay-google-pay/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'How it works', 'wc-authnet' ) . '</a></p>';
 		}
