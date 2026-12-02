@@ -77,6 +77,9 @@ Unfortunately, the [Authorize.net emulation method is deprecated](https://develo
 = I **still** need to use Authorize.net AIM Emulation? =
 You are in luck! The free version of the plugin has an option to use the AIM integration.
 
+= Does it support Apple Pay and Google Pay? =
+Yes, with our [Apple Pay and Google Pay for WooCommerce](https://pledgedplugins.com/products/apple-pay-google-pay-woocommerce/) extension, sold separately. The wallets are charged through your Authorize.net account, for one-time payments. They need the **Authorize.net API** setting under Processing API; they are not available with Legacy AIM. How it works: https://docs.pledgedplugins.com/authorize-net/apple-pay-google-pay/
+
 = Is SSL Required to use this plugin? =
 A valid SSL certificate is required to ensure your customer credit card details are safe and make your site PCI DSS compliant. This plugin does not store the customer credit card numbers or sensitive information on your website.
 
@@ -94,6 +97,7 @@ A valid SSL certificate is required to ensure your customer credit card details 
 * Fixed block checkout card errors that could show an object instead of a message
 * Gateway Debug logs now mask API keys, card and account numbers, CVV codes and payment tokens
 * Added an admin warning when no Public Client Key is set
+* Works with the Apple Pay and Google Pay for WooCommerce extension, sold separately (see the new FAQ entry)
 * The card settings page links to the Apple Pay and Google Pay for WooCommerce extension while it isn't active
 
 = 6.1.29 =
