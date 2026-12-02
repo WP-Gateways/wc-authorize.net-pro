@@ -81,10 +81,10 @@ class WC_Gateway_Authnet extends WC_Payment_Gateway_CC {
 	 * The settings page: the docs line above the description, and the sandbox note and upgrade pitch below it.
 	 */
 	public function admin_options() {
-		// The docs line and the notes are added only here: the Payments list shows the description as plain text,
-		// where they would run into it.
+		// The docs line, the wallet hint and the notes are added only here: the Payments list shows the description as
+		// plain text, where they would run into it.
 		$description              = $this->method_description;
-		$this->method_description = WC_Authnet::docs_link() . $description . $this->get_settings_note();
+		$this->method_description = WC_Authnet::docs_link() . WC_Authnet::aim_wallet_hint() . $description . $this->get_settings_note();
 		parent::admin_options();
 		$this->method_description = $description;
 	}

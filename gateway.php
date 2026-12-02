@@ -3,7 +3,7 @@
 Plugin Name: Secure Gateway for Authorize.net and WooCommerce by Pledged Plugins
 Plugin URI: https://pledgedplugins.com/products/authorize-net-payment-gateway-woocommerce/
 Description: A payment gateway for Authorize.net. An Authorize.net account and a server with cURL, SSL support, and a valid SSL certificate is required (for security reasons) for this gateway to function. Requires WC 7.6+
-Version: 6.1.29
+Version: 6.2.0
 Author: Pledged Plugins
 Author URI: https://pledgedplugins.com
 Text Domain: wc-authnet
@@ -66,7 +66,7 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 		do_action( 'wc_authnet_fs_loaded' );
 	}
 
-	define( 'WC_AUTHNET_VERSION', '6.1.29' );
+	define( 'WC_AUTHNET_VERSION', '6.2.0' );
 	define( 'WC_AUTHNET_MIN_PHP_VER', '7.2' );
 	define( 'WC_AUTHNET_MIN_WC_VER', '7.6' );
 	define( 'WC_AUTHNET_PLUGIN_PATH', untrailingslashit( plugin_dir_path( __FILE__ ) ) );
@@ -82,6 +82,11 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 		 * Customer documentation, linked from the Plugins screen and the gateway settings pages.
 		 */
 		const DOCS_URL = 'https://docs.pledgedplugins.com/authorize-net/';
+
+		/**
+		 * The Apple Pay and Google Pay extension's product page, linked from the card settings page.
+		 */
+		const WALLET_URL = 'https://pledgedplugins.com/products/apple-pay-google-pay-woocommerce/';
 
 		/**
 		 * @var WC_Authnet Singleton The reference the *Singleton* instance of this class
@@ -177,6 +182,59 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 		}
 
 		/**
+		 * Line on the card settings page pointing to the Apple Pay and Google Pay extension, shown only while the
+		 * extension isn't active.
+		 *
+		 * @param string $wallet_class The extension's main class, declared by both its editions.
+		 * @return string
+		 */
+		public static function wallet_line( $wallet_class = 'WCAPGP' ) {
+			if ( class_exists( $wallet_class ) ) {
+				return '';
+			}
+			/* translators: 1: opening product link tag, 2: closing link tag, 3: opening docs link tag, 4: closing link tag */
+			return '<p>' . sprintf( esc_html__( 'Add Apple Pay and Google Pay to your checkout with our %1$swallets extension%2$s, which charges them through Authorize.net (%3$show it works%4$s).', 'wc-authnet' ), '<a href="' . esc_url( self::WALLET_URL ) . '" target="_blank" rel="noopener noreferrer">', '</a>', '<a href="' . esc_url( self::DOCS_URL . 'apple-pay-google-pay/' ) . '" target="_blank" rel="noopener noreferrer">', '</a>' ) . '</p>';
+		}
+
+		/**
+		 * Section on the About page (WooCommerce → Authorize.net) presenting the Apple Pay and Google Pay extension,
+		 * shown only while the extension isn't active.
+		 *
+		 * @param string $wallet_class The extension's main class, declared by both its editions.
+		 * @return string
+		 */
+		public static function wallet_section( $wallet_class = 'WCAPGP' ) {
+			if ( class_exists( $wallet_class ) ) {
+				return '';
+			}
+			/* translators: 1: opening product link tag, 2: closing link tag */
+			$text = sprintf( esc_html__( 'Let customers pay with Apple Pay or Google Pay, charged through your Authorize.net account like card payments. Our %1$sApple Pay and Google Pay for WooCommerce%2$s extension adds both wallets to the classic checkout, the Cart and Checkout blocks and the pay-for-order page. With the Enterprise editions of this plugin and the extension, subscriptions and pre-orders can be paid with a wallet too.', 'wc-authnet' ), '<a href="' . esc_url( self::WALLET_URL ) . '" target="_blank" rel="noopener noreferrer">', '</a>' );
+
+			/* translators: 1: opening discount docs link tag, 2: closing link tag */
+			$discount = sprintf( esc_html__( 'With an active Authorize.net Enterprise license, you get 20%% off the extension\'s Enterprise edition: enter your Authorize.net license key as a coupon at checkout (%1$sdetails%2$s).', 'wc-authnet' ), '<a href="https://docs.pledgedplugins.com/apple-pay-google-pay/enterprise-discount/" target="_blank" rel="noopener noreferrer">', '</a>' );
+
+			return '<h3>' . esc_html__( 'Apple Pay and Google Pay', 'wc-authnet' ) . '</h3>'
+				. '<p>' . $text . '</p>'
+				. '<p>' . $discount . '</p>'
+				. '<p><a class="button" href="' . esc_url( self::WALLET_URL ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Get Apple Pay and Google Pay', 'wc-authnet' ) . '</a> '
+				. '<a class="button" href="' . esc_url( self::DOCS_URL . 'apple-pay-google-pay/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'How it works', 'wc-authnet' ) . '</a></p>';
+		}
+
+		/**
+		 * Line on the Legacy AIM settings page saying why the Apple Pay and Google Pay extension shows no wallets:
+		 * they need the Authorize.net API. Shown only while the extension is active.
+		 *
+		 * @param string $wallet_class The extension's main class, declared by both its editions.
+		 * @return string
+		 */
+		public static function aim_wallet_hint( $wallet_class = 'WCAPGP' ) {
+			if ( ! class_exists( $wallet_class ) ) {
+				return '';
+			}
+			return '<p>' . esc_html__( 'Apple Pay and Google Pay need the Authorize.net API: set Processing API to "Authorize.net API" to use them.', 'wc-authnet' ) . '</p>';
+		}
+
+		/**
 		 * How to test in the sandbox, shown below the description on the gateway settings pages.
 		 *
 		 * @return string
@@ -227,6 +285,7 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 						<?php _e( 'Support', 'wc-authnet' ); ?>
 					</a>
 				</p>
+				<?php echo self::wallet_section(); ?>
 				<h3><?php _e( 'License', 'wc-authnet' ); ?></h3>
 				<p><?php printf( __( 'You are using our %1$sFREE PRO%2$s version of the extension. Here are the features you will get access to if you upgrade to the %1$sENTERPRISE%2$s version:', 'wc-authnet' ), '<strong>', '</strong>' ); ?></p>
 				<ol>

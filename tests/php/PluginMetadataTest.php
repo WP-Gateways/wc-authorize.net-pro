@@ -59,5 +59,16 @@ class PluginMetadataTest extends TestCase {
 		$this->assertSame( $version, self::constant( 'WC_AUTHNET_VERSION' ) );
 		$this->assertSame( $version, self::header( self::file( 'readme.txt' ), 'Stable tag' ) );
 		$this->assertSame( $version, json_decode( self::file( 'package.json' ), true )['version'] );
+		$this->assertSame( $version, json_decode( self::file( 'block.json' ), true )['version'] );
+	}
+
+	/**
+	 * The release's version, with the newest changelog entry named after it (not "Unreleased").
+	 */
+	public function test_the_release_version_heads_the_changelog() {
+		$version = self::header( self::file( 'gateway.php' ), 'Version' );
+
+		$this->assertSame( '6.2.0', $version );
+		$this->assertMatchesRegularExpression( '/== Changelog ==\s+(\[\/\/\]: # fs_premium_only_begin\s+)?= ' . preg_quote( $version, '/' ) . ' =/', self::file( 'readme.txt' ) );
 	}
 }

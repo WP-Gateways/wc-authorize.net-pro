@@ -1,32 +1,30 @@
 === Secure Gateway for Authorize.net and WooCommerce by Pledged Plugins ===
 Contributors: mohsinoffline, freemius
 Donate link: https://wpgateways.com/support/send-payment/
-Tags: Authorize.net, payment gateway, woocommerce, pci, subscriptions
-Plugin URI: https://pledgedplugins.com/products/authorize-net-payment-gateway-woocommerce/
-Author URI: https://pledgedplugins.com
+Tags: authorize.net, payment gateway, credit card, woocommerce, payments
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 6.1.29
+Stable tag: 6.2.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Authorize.net payment gateway integration for WooCommerce to accept credit cards directly on WordPress e-commerce websites.
+Accept credit cards in WooCommerce with your Authorize.net account. Accept.js sends card data straight to Authorize.net. Classic and block checkout.
 
 == Description ==
 
-[Authorize.net](https://www.authorize.net/) Payment Gateway for [WooCommerce](https://woocommerce.com/) allows you to accept credit cards payments into your Authorize.net merchant account from all over the world on your websites.
+Accept credit and debit card payments in your WooCommerce store through your [Authorize.net](https://www.authorize.net/) merchant account. With a Public Client Key set, card details are sent straight to Authorize.net by its Accept.js library, so card numbers never reach your server. The plugin works on both the classic checkout and the WooCommerce Cart and Checkout blocks.
 
-WooCommerce is one of the oldest and most powerful e-commerce solutions for WordPress. This platform is very widely supported in the WordPress community which makes it easy for even an entry level e-commerce entrepreneur to learn to use and modify.
-
-#### FREE Pro Version Features
-* **Easy Install**: Like all Pledged Plugins add-ons, this plugin installs with one click. After installing, you will have only a few fields to fill out before you are ready to accept credit cards on your store.
-* **Secure Credit Card Processing**: Uses [Accept.js](https://developer.authorize.net/api/reference/features/acceptjs.html) library to send secure payment data directly to Authorize.net to reduce the PCI scope.
-* **Refund via Dashboard**: Process full or partial refunds, directly from your WordPress dashboard! No need to search order in your Authorize.net account.
-* **Authorize Now, Capture Later**: Optionally choose only to authorize transactions, and capture at a later date.
-* **Restrict Card Types**: Optionally choose to restrict certain card types and the plugin will hide its icon and provide a proper error message on checkout.
-* **Gateway Receipts**: Optionally choose to send receipts from your Authorize.net merchant account.
-* **Logging**: Enable logging so you can debug issues that arise if any.
+#### Free Version Features
+* **Classic and Block Checkout**: Works with the classic checkout page and the WooCommerce Checkout block.
+* **Secure Credit Card Processing**: Uses [Accept.js](https://developer.authorize.net/api/reference/features/acceptjs.html) to send card data directly to Authorize.net, which keeps your PCI compliance scope small.
+* **Refund via Dashboard**: Process full or partial refunds directly from your WordPress dashboard. No need to look up the order in your Authorize.net account.
+* **Authorize Now, Capture Later**: Optionally only authorize transactions, and capture them later, from the order screen or when the order status changes.
+* **Restrict Card Types**: Choose which card types you accept. The plugin hides the other icons and shows a clear error at checkout.
+* **Gateway Receipts**: Optionally send receipts from your Authorize.net merchant account.
+* **Apple Pay and Google Pay**: Available with our [Apple Pay and Google Pay for WooCommerce](https://pledgedplugins.com/products/apple-pay-google-pay-woocommerce/) extension, sold separately, charged through your Authorize.net account.
+* **Easy Setup**: Enter your Authorize.net API credentials and you are ready to accept credit cards.
+* **Logging**: Enable logging to debug any issues that arise.
 
 > #### Enterprise Version Features
 > * **Process Subscriptions:**  Use with  [WooCommerce Subscriptions](https://woocommerce.com/products/woocommerce-subscriptions/)  extension to **create and manage products with recurring payments**  — payments that will give you residual revenue you can track and count on.
@@ -35,17 +33,18 @@ WooCommerce is one of the oldest and most powerful e-commerce solutions for Word
 > * **ACH Payments:** Fully supports eCheck payments via ACH network.
 > * **One Click Upsells:** Compatible with [FunnelKit (formerly WooFunnels) One Click Upsells](https://funnelkit.com/woocommerce-one-click-upsells-upstroke/).
 >
-> [Click here](https://pledgedplugins.com/products/authorize-net-payment-gateway-woocommerce/) for Pricing details.
+> [See the Enterprise edition and its pricing](https://pledgedplugins.com/products/authorize-net-payment-gateway-woocommerce/).
+
+#### Documentation
+Setup steps, every setting and troubleshooting: [docs.pledgedplugins.com/authorize-net](https://docs.pledgedplugins.com/authorize-net/).
 
 #### Requirements
 * Active  [Authorize.net](https://www.authorize.net/)  account – Sign up for a sandbox account  [here](https://developer.authorize.net/hello_world/sandbox.html)  if you need to test.
 * [**WooCommerce**](https://woocommerce.com/)  version 7.6 or later, on WordPress 6.6 or later and PHP 7.2 or later.
 * A valid SSL certificate is required to ensure your customer credit card details are safe and make your site PCI DSS compliant. This plugin does not store the customer credit card numbers or sensitive information on your website.
+
 #### Extend, Contribute, Integrate
 Visit the [plugin page](https://pledgedplugins.com/products/authorize-net-payment-gateway-woocommerce/) for more details. Contributors are welcome to send pull requests via [GitHub repository](https://github.com/WP-Gateways/wc-authorize.net-pro).
-
-Setup steps and every setting are explained in the documentation:  
-https://docs.pledgedplugins.com/authorize-net/
 
 For custom payment gateway integration with your WordPress website, please [contact us here](https://wpgateways.com/support/custom-payment-gateway-integration/).
 
@@ -54,13 +53,12 @@ This plugin is not affiliated with or supported by Authorize.net, WooCommerce.co
 
 == Installation ==
 
-1. Upload `woo-authorize-net-gateway-aim` folder/directory to the `/wp-content/plugins/` directory.
-2. Activate the plugin (WordPress -> Plugins).
-3. Go to the WooCommerce settings page (WordPress -> WooCommerce -> Settings) and select the Payments tab.
-4. Under the Payments tab, you will find all the available payment methods. Find the 'Authorize.net' link in the list and click it.
-5. On this page you will find all the configuration options for this payment gateway.
-6. Enable the method by using the checkbox.
-7. Enter the Authorize.net account details (API Login ID, Transaction Key and Public Client Key).
+1. In WordPress, go to Plugins > Add New Plugin and search for "Secure Gateway for Authorize.net and WooCommerce". Click Install Now, then Activate. (Or upload the `woo-authorize-net-gateway-aim` folder to the `/wp-content/plugins/` directory and activate it under Plugins.)
+2. Go to the WooCommerce settings page (WordPress -> WooCommerce -> Settings) and select the Payments tab.
+3. Under the Payments tab, you will find all the available payment methods. Find the 'Authorize.net' link in the list and click it.
+4. On this page you will find all the configuration options for this payment gateway.
+5. Enable the method by using the checkbox.
+6. Enter the Authorize.net account details (API Login ID, Transaction Key and Public Client Key).
 
 **IMPORTANT:** Live merchant accounts cannot be used in a sandbox environment, so to test the plugin, please make sure you are using a separate sandbox account. If you do not have a sandbox account, you can sign up for one from <https://developer.authorize.net/hello_world/sandbox.html>. Check the Authorize.net testing guide from <https://developer.authorize.net/hello_world/testing_guide/> to generate various test scenarios before going live.
 
@@ -68,23 +66,42 @@ That's it! You are ready to accept credit cards with your Authorize.net merchant
 
 == Frequently Asked Questions ==
 
+= Does it work with the WooCommerce Checkout block? =
+Yes. Authorize.net shows on both the classic checkout and the Checkout block.
+
+= Which cards can I accept? =
+Visa, Mastercard, Discover, American Express, JCB and Diners Club, as your Authorize.net account allows. Pick the ones you accept under Allowed Card Types.
+
+= How do I test payments? =
+Create a free [Authorize.net sandbox account](https://developer.authorize.net/hello_world/sandbox.html), enter its API credentials and turn on Sandbox mode in the plugin settings. Live account credentials don't work in sandbox mode.
+
+= Does it support subscriptions or saved cards? =
+Not in this free version. WooCommerce Subscriptions, pre-orders, saved cards and eCheck are in the [Enterprise edition](https://pledgedplugins.com/products/authorize-net-payment-gateway-woocommerce/).
+
 = Which API method does this plugin use? =
 Since version 6.0.0, the plugin uses the latest Authorize.net  [Payment Transactions API](https://developer.authorize.net/api/reference/features/payment_transactions.html) along with [Accept.js](https://developer.authorize.net/api/reference/features/acceptjs.html) integration to provide maximum security to your transactions.
 
-= Does this plugin support Authorize.net AIM Emulation? =
-Unfortunately, the [Authorize.net emulation method is deprecated](https://developer.authorize.net/api/upgrade_guide/#aim), and will soon be phased out. If you are using another merchant account provider that supports Authorize.net AIM emulator, we would advise you to use its native API instead of emulation and chances are that *we already have* a **[WooCommerce integration](https://pledgedplugins.com/product-category/woocommerce/)** available for it.
+= Does this plugin support Authorize.net AIM emulation? =
+Yes. If your merchant account provider only offers Authorize.net AIM emulation, set Processing API to **Legacy AIM** in the plugin settings. Authorize.net has [deprecated the AIM method](https://developer.authorize.net/api/upgrade_guide/#aim), so use your provider's own API where you can: we may already have a [WooCommerce integration](https://pledgedplugins.com/product-category/woocommerce/) for it.
 
-= I **still** need to use Authorize.net AIM Emulation? =
-You are in luck! The free version of the plugin has an option to use the AIM integration.
+= Does it support Apple Pay and Google Pay? =
+Yes, with our [Apple Pay and Google Pay for WooCommerce](https://pledgedplugins.com/products/apple-pay-google-pay-woocommerce/) extension, sold separately. The wallets are charged through your Authorize.net account, for one-time payments. They need the **Authorize.net API** setting under Processing API; they are not available with Legacy AIM. How it works: https://docs.pledgedplugins.com/authorize-net/apple-pay-google-pay/
 
 = Is SSL Required to use this plugin? =
 A valid SSL certificate is required to ensure your customer credit card details are safe and make your site PCI DSS compliant. This plugin does not store the customer credit card numbers or sensitive information on your website.
 
+== Screenshots ==
+
+1. Authorize.net card fields on the WooCommerce Checkout block.
+2. Authorize.net card fields on the classic checkout.
+3. The Authorize.net settings page.
+
 == Changelog ==
 
-= Unreleased =
+= 6.2.0 =
 * Added the Authorize.net account's Payment Gateway ID as Google Pay's Gateway Merchant ID, so it no longer has to be entered in the Google Pay settings (with the WooCommerce Apple Pay and Google Pay extension)
 * Apple Pay and Google Pay can now be offered while the Authorize.net card form is switched off
+* With Legacy AIM selected, the settings page explains that Apple Pay and Google Pay need the Authorize.net API (with the WooCommerce Apple Pay and Google Pay extension)
 * Raised minimum requirements to WooCommerce 7.6, WordPress 6.6 and PHP 7.2 (the block checkout script needs WooCommerce 7.6's checkout events and WordPress 6.6's react-jsx-runtime script)
 * Fixed block checkout card icons and PHP warnings when no card types are allowed
 * Fixed non-ASCII text in Authorize.net responses being corrupted
