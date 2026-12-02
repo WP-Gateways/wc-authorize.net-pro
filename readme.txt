@@ -93,6 +93,7 @@ A valid SSL certificate is required to ensure your customer credit card details 
 * Fixed block checkout card errors that could show an object instead of a message
 * Gateway Debug logs now mask API keys, card and account numbers, CVV codes and payment tokens
 * Added an admin warning when no Public Client Key is set
+* The card settings page links to the Apple Pay and Google Pay for WooCommerce extension while it isn't active
 
 = 6.1.29 =
 * Updated "WC tested up to" header to 11.2

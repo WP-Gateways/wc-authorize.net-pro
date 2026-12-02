@@ -84,6 +84,11 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 		const DOCS_URL = 'https://docs.pledgedplugins.com/authorize-net/';
 
 		/**
+		 * The Apple Pay and Google Pay extension's product page, linked from the card settings page.
+		 */
+		const WALLET_URL = 'https://pledgedplugins.com/products/apple-pay-google-pay-woocommerce/';
+
+		/**
 		 * @var WC_Authnet Singleton The reference the *Singleton* instance of this class
 		 */
 		private static $instance;
@@ -174,6 +179,21 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 		public static function docs_link() {
 			/* translators: 1: opening link tag, 2: closing link tag */
 			return '<p>' . sprintf( esc_html__( 'Setup steps and every setting are explained in the %1$sdocumentation%2$s.', 'wc-authnet' ), '<a href="' . esc_url( self::DOCS_URL ) . '" target="_blank" rel="noopener noreferrer">', '</a>' ) . '</p>';
+		}
+
+		/**
+		 * Line on the card settings page pointing to the Apple Pay and Google Pay extension, shown only while the
+		 * extension isn't active.
+		 *
+		 * @param string $wallet_class The extension's main class, declared by both its editions.
+		 * @return string
+		 */
+		public static function wallet_line( $wallet_class = 'WCAPGP' ) {
+			if ( class_exists( $wallet_class ) ) {
+				return '';
+			}
+			/* translators: 1: opening product link tag, 2: closing link tag, 3: opening docs link tag, 4: closing link tag */
+			return '<p>' . sprintf( esc_html__( 'Add Apple Pay and Google Pay to your checkout with our %1$swallets extension%2$s, which charges them through Authorize.net (%3$show it works%4$s).', 'wc-authnet' ), '<a href="' . esc_url( self::WALLET_URL ) . '" target="_blank" rel="noopener noreferrer">', '</a>', '<a href="' . esc_url( self::DOCS_URL . 'apple-pay-google-pay/' ) . '" target="_blank" rel="noopener noreferrer">', '</a>' ) . '</p>';
 		}
 
 		/**
