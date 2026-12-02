@@ -197,6 +197,26 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 		}
 
 		/**
+		 * Section on the About page (WooCommerce → Authorize.net) presenting the Apple Pay and Google Pay extension,
+		 * shown only while the extension isn't active.
+		 *
+		 * @param string $wallet_class The extension's main class, declared by both its editions.
+		 * @return string
+		 */
+		public static function wallet_section( $wallet_class = 'WCAPGP' ) {
+			if ( class_exists( $wallet_class ) ) {
+				return '';
+			}
+			/* translators: 1: opening product link tag, 2: closing link tag */
+			$text = sprintf( esc_html__( 'Let customers pay with Apple Pay or Google Pay, charged through your Authorize.net account like card payments. Our %1$sApple Pay and Google Pay for WooCommerce%2$s extension adds both wallets to the classic checkout, the Cart and Checkout blocks and the pay-for-order page. With the Enterprise editions of this plugin and the extension, subscriptions and pre-orders can be paid with a wallet too.', 'wc-authnet' ), '<a href="' . esc_url( self::WALLET_URL ) . '" target="_blank" rel="noopener noreferrer">', '</a>' );
+
+			return '<h3>' . esc_html__( 'Apple Pay and Google Pay', 'wc-authnet' ) . '</h3>'
+				. '<p>' . $text . '</p>'
+				. '<p><a class="button" href="' . esc_url( self::WALLET_URL ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Get Apple Pay and Google Pay', 'wc-authnet' ) . '</a> '
+				. '<a class="button" href="' . esc_url( self::DOCS_URL . 'apple-pay-google-pay/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'How it works', 'wc-authnet' ) . '</a></p>';
+		}
+
+		/**
 		 * Line on the Legacy AIM settings page saying why the Apple Pay and Google Pay extension shows no wallets:
 		 * they need the Authorize.net API. Shown only while the extension is active.
 		 *
@@ -261,6 +281,7 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 						<?php _e( 'Support', 'wc-authnet' ); ?>
 					</a>
 				</p>
+				<?php echo self::wallet_section(); ?>
 				<h3><?php _e( 'License', 'wc-authnet' ); ?></h3>
 				<p><?php printf( __( 'You are using our %1$sFREE PRO%2$s version of the extension. Here are the features you will get access to if you upgrade to the %1$sENTERPRISE%2$s version:', 'wc-authnet' ), '<strong>', '</strong>' ); ?></p>
 				<ol>
