@@ -5,7 +5,7 @@ Tags: authorize.net, payment gateway, credit card, woocommerce, payments
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 6.1.29
+Stable tag: 6.2.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -98,7 +98,7 @@ A valid SSL certificate is required to ensure your customer credit card details 
 
 == Changelog ==
 
-= Unreleased =
+= 6.2.0 =
 * Added the Authorize.net account's Payment Gateway ID as Google Pay's Gateway Merchant ID, so it no longer has to be entered in the Google Pay settings (with the WooCommerce Apple Pay and Google Pay extension)
 * Apple Pay and Google Pay can now be offered while the Authorize.net card form is switched off
 * With Legacy AIM selected, the settings page explains that Apple Pay and Google Pay need the Authorize.net API (with the WooCommerce Apple Pay and Google Pay extension)
