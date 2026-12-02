@@ -197,6 +197,20 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 		}
 
 		/**
+		 * Line on the Legacy AIM settings page saying why the Apple Pay and Google Pay extension shows no wallets:
+		 * they need the Authorize.net API. Shown only while the extension is active.
+		 *
+		 * @param string $wallet_class The extension's main class, declared by both its editions.
+		 * @return string
+		 */
+		public static function aim_wallet_hint( $wallet_class = 'WCAPGP' ) {
+			if ( ! class_exists( $wallet_class ) ) {
+				return '';
+			}
+			return '<p>' . esc_html__( 'Apple Pay and Google Pay need the Authorize.net API: set Processing API to "Authorize.net API" to use them.', 'wc-authnet' ) . '</p>';
+		}
+
+		/**
 		 * How to test in the sandbox, shown below the description on the gateway settings pages.
 		 *
 		 * @return string
