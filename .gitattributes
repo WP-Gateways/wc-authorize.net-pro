@@ -5,3 +5,13 @@
 /jest.config.js export-ignore
 /cubic.yaml export-ignore
 /todo.md export-ignore
+/src export-ignore
+/.github export-ignore
+/composer.json export-ignore
+/composer.lock export-ignore
+/.editorconfig export-ignore
+/.eslintrc.js export-ignore
+/.gitignore export-ignore
+/.prettierrc.json export-ignore
+/webpack.config.js export-ignore
+/.wp-env.json export-ignore
