@@ -2,14 +2,16 @@
 /*
 Plugin Name: Secure Gateway for Authorize.net and WooCommerce by Pledged Plugins
 Plugin URI: https://pledgedplugins.com/products/authorize-net-payment-gateway-woocommerce/
-Description: A payment gateway for Authorize.net. An Authorize.net account and a server with cURL, SSL support, and a valid SSL certificate is required (for security reasons) for this gateway to function. Requires WC 3.3+
-Version: 6.1.29
+Description: A payment gateway for Authorize.net. An Authorize.net account and a server with cURL, SSL support, and a valid SSL certificate is required (for security reasons) for this gateway to function. Requires WC 7.6+
+Version: 6.2.0
 Author: Pledged Plugins
 Author URI: https://pledgedplugins.com
 Text Domain: wc-authnet
 Domain Path: /languages
-WC requires at least: 3.3
-WC tested up to: 11.2
+Requires at least: 6.6
+Requires PHP: 7.2
+WC requires at least: 7.6
+WC tested up to: 11.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -64,9 +66,9 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 		do_action( 'wc_authnet_fs_loaded' );
 	}
 
-	define( 'WC_AUTHNET_VERSION', '6.1.29' );
-	define( 'WC_AUTHNET_MIN_PHP_VER', '5.6.0' );
-	define( 'WC_AUTHNET_MIN_WC_VER', '3.3' );
+	define( 'WC_AUTHNET_VERSION', '6.2.0' );
+	define( 'WC_AUTHNET_MIN_PHP_VER', '7.2' );
+	define( 'WC_AUTHNET_MIN_WC_VER', '7.6' );
 	define( 'WC_AUTHNET_PLUGIN_PATH', untrailingslashit( plugin_dir_path( __FILE__ ) ) );
 	define( 'WC_AUTHNET_PLUGIN_URL', untrailingslashit( plugins_url( basename( plugin_dir_path( __FILE__ ) ), basename( __FILE__ ) ) ) );
 	define( 'WC_AUTHNET_MAIN_FILE', __FILE__ );
@@ -75,6 +77,16 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 	 * Main Authorize.net class which sets the gateway up for us
 	 */
 	class WC_Authnet {
+
+		/**
+		 * Customer documentation, linked from the Plugins screen and the gateway settings pages.
+		 */
+		const DOCS_URL = 'https://docs.pledgedplugins.com/authorize-net/';
+
+		/**
+		 * The Apple Pay and Google Pay extension's product page, linked from the card settings page.
+		 */
+		const WALLET_URL = 'https://pledgedplugins.com/products/apple-pay-google-pay-woocommerce/';
 
 		/**
 		 * @var WC_Authnet Singleton The reference the *Singleton* instance of this class
@@ -136,9 +148,121 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 			add_action( 'admin_init', array( $this, 'check_environment' ) );
 			add_action( 'admin_notices', array( $this, 'admin_notices' ), 15 );
 			add_action( 'plugins_loaded', array( $this, 'init_environment' ) );
+			add_filter( 'plugin_row_meta', array( $this, 'plugin_row_meta' ), 10, 2 );
+			add_filter( 'wcapgp_processor_integration', array( __CLASS__, 'wallet_integration' ), 10, 3 );
 
 			wc_authnet_fs()->add_filter( 'templates/checkout.php', array( $this, 'checkout_notice' ) );
 			wc_authnet_fs()->add_filter( 'templates/pricing.php', array( $this, 'checkout_notice' ) );
+		}
+
+		/**
+		 * Add Documentation and Support links to the plugin's row on the Plugins screen. They go here rather than
+		 * with Settings and About under the plugin name.
+		 *
+		 * @param array  $links Row meta links.
+		 * @param string $file  Plugin file of the row.
+		 * @return array
+		 */
+		public function plugin_row_meta( $links, $file ) {
+			if ( plugin_basename( WC_AUTHNET_MAIN_FILE ) === $file ) {
+				$links[] = '<a href="' . esc_url( self::DOCS_URL ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Documentation', 'wc-authnet' ) . '</a>';
+				$links[] = '<a href="' . esc_url( wc_authnet_fs()->contact_url() ) . '">' . esc_html__( 'Support', 'wc-authnet' ) . '</a>';
+			}
+			return $links;
+		}
+
+		/**
+		 * Docs link shown at the top of the gateway settings pages.
+		 *
+		 * @return string
+		 */
+		public static function docs_link() {
+			/* translators: 1: opening link tag, 2: closing link tag */
+			return '<p>' . sprintf( esc_html__( 'Setup steps and every setting are explained in the %1$sdocumentation%2$s.', 'wc-authnet' ), '<a href="' . esc_url( self::DOCS_URL ) . '" target="_blank" rel="noopener noreferrer">', '</a>' ) . '</p>';
+		}
+
+		/**
+		 * Line on the card settings page pointing to the Apple Pay and Google Pay extension, shown only while the
+		 * extension isn't active.
+		 *
+		 * @param string $wallet_class The extension's main class, declared by both its editions.
+		 * @return string
+		 */
+		public static function wallet_line( $wallet_class = 'WCAPGP' ) {
+			if ( class_exists( $wallet_class ) ) {
+				return '';
+			}
+			/* translators: 1: opening product link tag, 2: closing link tag, 3: opening docs link tag, 4: closing link tag */
+			return '<p>' . sprintf( esc_html__( 'Add Apple Pay and Google Pay to your checkout with our %1$swallets extension%2$s, which charges them through Authorize.net (%3$show it works%4$s).', 'wc-authnet' ), '<a href="' . esc_url( self::WALLET_URL ) . '" target="_blank" rel="noopener noreferrer">', '</a>', '<a href="' . esc_url( self::DOCS_URL . 'apple-pay-google-pay/' ) . '" target="_blank" rel="noopener noreferrer">', '</a>' ) . '</p>';
+		}
+
+		/**
+		 * Section on the About page (WooCommerce → Authorize.net) presenting the Apple Pay and Google Pay extension,
+		 * shown only while the extension isn't active.
+		 *
+		 * @param string $wallet_class The extension's main class, declared by both its editions.
+		 * @return string
+		 */
+		public static function wallet_section( $wallet_class = 'WCAPGP' ) {
+			if ( class_exists( $wallet_class ) ) {
+				return '';
+			}
+			/* translators: 1: opening product link tag, 2: closing link tag */
+			$text = sprintf( esc_html__( 'Let customers pay with Apple Pay or Google Pay, charged through your Authorize.net account like card payments. Our %1$sApple Pay and Google Pay for WooCommerce%2$s extension adds both wallets to the classic checkout, the Cart and Checkout blocks and the pay-for-order page. With the Enterprise editions of this plugin and the extension, subscriptions and pre-orders can be paid with a wallet too.', 'wc-authnet' ), '<a href="' . esc_url( self::WALLET_URL ) . '" target="_blank" rel="noopener noreferrer">', '</a>' );
+
+			/* translators: 1: opening discount docs link tag, 2: closing link tag */
+			$discount = sprintf( esc_html__( 'With an active Authorize.net Enterprise license, you get 20%% off the extension\'s Enterprise edition: enter your Authorize.net license key as a coupon at checkout (%1$sdetails%2$s).', 'wc-authnet' ), '<a href="https://docs.pledgedplugins.com/apple-pay-google-pay/enterprise-discount/" target="_blank" rel="noopener noreferrer">', '</a>' );
+
+			return '<h3>' . esc_html__( 'Apple Pay and Google Pay', 'wc-authnet' ) . '</h3>'
+				. '<p>' . $text . '</p>'
+				. '<p>' . $discount . '</p>'
+				. '<p><a class="button" href="' . esc_url( self::WALLET_URL ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Get Apple Pay and Google Pay', 'wc-authnet' ) . '</a> '
+				. '<a class="button" href="' . esc_url( self::DOCS_URL . 'apple-pay-google-pay/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'How it works', 'wc-authnet' ) . '</a></p>';
+		}
+
+		/**
+		 * Line on the Legacy AIM settings page saying why the Apple Pay and Google Pay extension shows no wallets:
+		 * they need the Authorize.net API. Shown only while the extension is active.
+		 *
+		 * @param string $wallet_class The extension's main class, declared by both its editions.
+		 * @return string
+		 */
+		public static function aim_wallet_hint( $wallet_class = 'WCAPGP' ) {
+			if ( ! class_exists( $wallet_class ) ) {
+				return '';
+			}
+			return '<p>' . esc_html__( 'Apple Pay and Google Pay need the Authorize.net API: set Processing API to "Authorize.net API" to use them.', 'wc-authnet' ) . '</p>';
+		}
+
+		/**
+		 * How to test in the sandbox, shown below the description on the gateway settings pages.
+		 *
+		 * @return string
+		 */
+		public static function sandbox_note() {
+			return '<p>' . sprintf( esc_html__( 'Live merchant accounts cannot be used in a sandbox environment, so to test the plugin, please make sure you are using a separate sandbox account. If you do not have a sandbox account, you can sign up for one from %shere%s.', 'wc-authnet' ), '<a href="https://developer.authorize.net/hello_world/sandbox.html" target="_blank">', '</a>' ) . '</p>';
+		}
+
+		/**
+		 * Authorize.net's integration with the WooCommerce Apple Pay and Google Pay extension.
+		 *
+		 * Hooked to the extension's wcapgp_processor_integration filter. The integration class implements an
+		 * interface from the extension, so it is only loaded here, when the extension asks for it. The Legacy
+		 * AIM gateway doesn't take wallet payments, so it is left alone.
+		 *
+		 * @param WCAPGP_Processor_Integration|null $integration Integration so far.
+		 * @param WC_Payment_Gateway                $gateway     Processor gateway the wallet hands payments to.
+		 * @param string                            $wallet_id   Wallet gateway ID.
+		 * @return WCAPGP_Processor_Integration|null
+		 */
+		public static function wallet_integration( $integration, $gateway, $wallet_id ) {
+			if ( ! $gateway instanceof WC_Gateway_Authnet || ! method_exists( $gateway, 'process_wallet_payment' ) || ! interface_exists( 'WCAPGP_Processor_Integration' ) ) {
+				return $integration;
+			}
+
+			require_once dirname( __FILE__ ) . '/includes/class-wc-authnet-wallet-integration.php';
+
+			return new WC_Authnet_Wallet_Integration( $gateway );
 		}
 
 		public function submenu_setup() {
@@ -161,6 +285,7 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 						<?php _e( 'Support', 'wc-authnet' ); ?>
 					</a>
 				</p>
+				<?php echo self::wallet_section(); ?>
 				<h3><?php _e( 'License', 'wc-authnet' ); ?></h3>
 				<p><?php printf( __( 'You are using our %1$sFREE PRO%2$s version of the extension. Here are the features you will get access to if you upgrade to the %1$sENTERPRISE%2$s version:', 'wc-authnet' ), '<strong>', '</strong>' ); ?></p>
 				<ol>
@@ -204,7 +329,6 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 		public function plugin_action_links( $links ) {
 			$plugin_links = array(
 				'<a href="' . esc_url( $this->settings_url() ) . '">' . __( 'Settings', 'wc-authnet' ) . '</a>',
-				'<a href="' . wc_authnet_fs()->contact_url() . '">' . __( 'Support', 'wc-authnet' ) . '</a>',
 				'<a href="' . admin_url( 'admin.php?page=authnet' ) . '">' . __( 'About', 'wc-authnet' ) . '</a>'
 			);
 
@@ -224,6 +348,7 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 			if ( ! class_exists( 'WC_Authnet_API' ) ) {
 				include_once( dirname( __FILE__ ) . '/includes/class-wc-authnet-api.php' );
 			}
+			require_once( dirname( __FILE__ ) . '/includes/class-wc-authnet-address.php' );
 
 			// Init the gateway itself
 			$this->init_gateways();
@@ -236,30 +361,24 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 			add_action( 'init', array( $this, 'load_plugin_textdomain' ) );
 			add_action( 'admin_menu', array( $this, 'submenu_setup' ), 80 );
 
+			$this->add_order_status_hooks();
+
+		}
+
+		/**
+		 * Capture authorized charges when an order is processed or completed, and void them when it is cancelled
+		 * or refunded, through the Authorize.net API or Legacy AIM, whichever the gateway uses.
+		 */
+		public function add_order_status_hooks() {
 			$free_api_method = WC_Authnet_API::get_free_api_method();
+			$capture         = $free_api_method == 'aim' ? 'capture_payment_aim' : 'capture_payment';
+			$cancel          = $free_api_method == 'aim' ? 'cancel_payment_aim' : 'cancel_payment';
 
-			if ( $free_api_method == 'aim' ) {
-				if( version_compare( WC_VERSION, '8.4.0', '<' ) ) {
-					add_action( 'woocommerce_order_status_processing', array( $this, 'capture_payment_aim' ), 10, 2 );
-					add_action( 'woocommerce_order_status_completed', array( $this, 'capture_payment_aim' ), 10, 2 );
-				} else {
-					add_action( 'woocommerce_order_status_processing', array( $this, 'capture_payment_aim' ), 10, 3 );
-					add_action( 'woocommerce_order_status_completed', array( $this, 'capture_payment_aim' ), 10, 3 );
-				}
-				add_action( 'woocommerce_order_status_cancelled', array( $this, 'cancel_payment_aim' ) );
-				add_action( 'woocommerce_order_status_refunded', array( $this, 'cancel_payment_aim' ) );
-			} else {
-				if( version_compare( WC_VERSION, '8.4.0', '<' ) ) {
-					add_action( 'woocommerce_order_status_processing', array( $this, 'capture_payment' ), 10, 2 );
-					add_action( 'woocommerce_order_status_completed', array( $this, 'capture_payment' ), 10, 2 );
-				} else {
-					add_action( 'woocommerce_order_status_processing', array( $this, 'capture_payment' ), 10, 3 );
-					add_action( 'woocommerce_order_status_completed', array( $this, 'capture_payment' ), 10, 3 );
-				}
-				add_action( 'woocommerce_order_status_cancelled', array( $this, 'cancel_payment' ) );
-				add_action( 'woocommerce_order_status_refunded', array( $this, 'cancel_payment' ) );
-			}
-
+			// WooCommerce 8.4+ also passes the status transition; earlier versions pass only the order ID and order.
+			add_action( 'woocommerce_order_status_processing', array( $this, $capture ), 10, 3 );
+			add_action( 'woocommerce_order_status_completed', array( $this, $capture ), 10, 3 );
+			add_action( 'woocommerce_order_status_cancelled', array( $this, $cancel ) );
+			add_action( 'woocommerce_order_status_refunded', array( $this, $cancel ) );
 		}
 
 		/**
@@ -443,6 +562,17 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 		}
 
 		/**
+		 * The card gateway WooCommerce has loaded, so captures and voids don't construct (and hook) another one.
+		 *
+		 * @return WC_Gateway_Authnet
+		 */
+		private function get_card_gateway() {
+			$gateways = WC()->payment_gateways() ? WC()->payment_gateways()->payment_gateways() : array();
+
+			return isset( $gateways['authnet'] ) && $gateways['authnet'] instanceof WC_Gateway_Authnet ? $gateways['authnet'] : new WC_Gateway_Authnet();
+		}
+
+		/**
 		 * Capture payment when the order is changed from on-hold to complete or processing
 		 *
 		 * @param int $order_id
@@ -455,7 +585,7 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 				$charge   = $order->get_meta( '_authnet_charge_id' );
 				$captured = $order->get_meta( '_authnet_charge_captured' );
 
-				$gateway = new WC_Gateway_Authnet();
+				$gateway = $this->get_card_gateway();
 
 				if ( apply_filters( 'wc_authnet_capture_on_status_change', $gateway->capture_on_status_change, $order, $status_transition ) && $charge && $captured == 'no' ) {
 
@@ -576,7 +706,7 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 				$charge   = $order->get_meta( '_authnet_charge_id' );
 				$captured = $order->get_meta( '_authnet_charge_captured' );
 
-				$gateway = new WC_Gateway_Authnet();
+				$gateway = $this->get_card_gateway();
 
 				if ( apply_filters( 'wc_authnet_capture_on_status_change', $gateway->capture_on_status_change, $order, $status_transition ) && $charge && $captured == 'no' ) {
 
@@ -643,7 +773,7 @@ if ( function_exists( 'wc_authnet_fs' ) ) {
 
 				if ( $charge && $charge_captured != 'yes' ) {
 
-					$gateway = new WC_Gateway_Authnet();
+					$gateway = $this->get_card_gateway();
 
 					$gateway->log( "Info: Beginning cancel payment for order {$order_id} for the amount of {$order->get_total()}" );
 
