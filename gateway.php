@@ -11,7 +11,7 @@ Domain Path: /languages
 Requires at least: 6.6
 Requires PHP: 7.2
 WC requires at least: 7.6
-WC tested up to: 11.2
+WC tested up to: 11.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
